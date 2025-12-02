@@ -1,5 +1,6 @@
 import type { Knex } from "knex";
 import dotenv from "dotenv";
+import env from "./src/config";
 
 dotenv.config();
 
@@ -7,11 +8,11 @@ const config: { [key: string]: Knex.Config } = {
   development: {
     client: "postgresql",
     connection: {
-      host: process.env.DB_HOST || "localhost",
-      port: Number(process.env.DB_PORT) || 5432,
-      database: process.env.DB_NAME || "postgres",
-      user: process.env.DB_USER || "postgres",
-      password: process.env.DB_PASSWORD || "postgres",
+      host: env.DB_HOST || "localhost",
+      port: Number(env.DB_PORT) || 5432,
+      database: env.DB_NAME || "postgres",
+      user: env.DB_USER || "postgres",
+      password: env.DB_PASSWORD || "postgres",
     },
     pool: {
       min: 2,

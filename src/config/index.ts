@@ -1,16 +1,27 @@
-import { cleanEnv, str, port, host } from "envalid";
 import dotenv from "dotenv";
+import { z } from "zod";
 
 dotenv.config();
 
-const env = cleanEnv(process.env, {
-  NODE_ENV: str({ choices: ["development", "test", "production", "staging"] }),
-  PORT: port({ default: 3000 }),
-  DB_HOST: host(),
-  DB_PORT: port({ default: 5432 }),
-  DB_NAME: str(),
-  DB_USER: str(),
-  DB_PASSWORD: str(),
+const envSchema = z.object({
+  NODE_ENV: z
+    .enum(["development", "test", "production", "staging"])
+    .default("development"),
+  PORT: z.coerce.number().default(3000),
+  DB_HOST: z.string(),
+  DB_PORT: z.coerce.number().default(5432),
+  DB_NAME: z.string(),
+  DB_USER: z.string(),
+  DB_PASSWORD: z.string(),
 });
+
+const envParsed = envSchema.safeParse(process.env);
+
+if (!envParsed.success) {
+  console.error("❌ Invalid environment variables:", envParsed.error.format());
+  process.exit(1);
+}
+
+const env = envParsed.data;
 
 export default env;
